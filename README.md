@@ -6,6 +6,28 @@ routine cancels when node-choice weights are normalized; its extra elitist
 reinforcement is a confound. The label does not establish a distinct active-
 inference mechanism or a measured advantage.
 
+## Repository map
+
+All commands in this README run from the repository root, because the modules
+are flat top-level files (there is no package, `tests/` directory or `conftest.py`).
+
+| Path | Role |
+|------|------|
+| `reproduce_comparison.py` | Seeded paired comparison; writes results and a producer receipt to a new directory |
+| `evidence_validation.py` | Audits saved results and receipts without rerunning algorithms |
+| `utils.py` | Graph generation and the nearest-neighbor, ACO and labelled elitist ACO routines |
+| `main.py`, `visualization.py` | Legacy unseeded plotting workflow (needs the legacy extras) |
+| `test_reproducible_comparison.py`, `test_evidence_validation.py` | Bounded software and evidence-accounting tests |
+| `requirements.txt`, `requirements-legacy.txt` | Unpinned dependency lists for the seeded and legacy paths |
+| `evidence/` | Retained saved results, receipts and the reviewed audit; do not edit |
+| `Figures_*/` | Archived legacy outputs; not regenerated |
+| `Archive/` | Historical script retained for provenance |
+| `PAPER_REVISION.md`, `PUBLICATION_REVIEW.md`, `ToDo.md` | Paper-claim status, review notes and open work items |
+
+Python: the tests in this README were run on CPython 3.12 and 3.13 in fresh
+environments built from `requirements-legacy.txt`. Other versions are untested
+here. The retained October receipt records Python 3.12.13 only as history.
+
 ## Bounded seeded comparison
 
 Use an isolated environment. The seeded path needs only NumPy, SciPy, pandas,
