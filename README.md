@@ -6,11 +6,50 @@ routine cancels when node-choice weights are normalized; its extra elitist
 reinforcement is a confound. The label does not establish a distinct active-
 inference mechanism or a measured advantage.
 
+## Repository map
+
+All commands in this README run from the repository root, because the modules
+are flat top-level files (there is no package, `tests/` directory or `conftest.py`).
+
+| Path | Role |
+|------|------|
+| `reproduce_comparison.py` | Seeded paired comparison; writes results and a producer receipt to a new directory |
+| `evidence_validation.py` | Audits saved results and receipts without rerunning algorithms |
+| `utils.py` | Graph generation and the nearest-neighbor, ACO and labelled elitist ACO routines |
+| `main.py`, `visualization.py` | Legacy unseeded plotting workflow (needs the legacy extras) |
+| `test_reproducible_comparison.py`, `test_evidence_validation.py`, `test_legacy_descriptive.py` | Bounded software and evidence-accounting tests |
+| `requirements.txt`, `requirements-legacy.txt` | Unpinned dependency lists for the seeded and legacy paths |
+| `evidence/` | Retained saved results, receipts and the reviewed audit; do not edit |
+| `Figures_*/` | Archived legacy outputs; not regenerated |
+| `Archive/` | Historical script retained for provenance |
+| `PAPER_REVISION.md`, `PUBLICATION_REVIEW.md`, `ToDo.md` | Paper-claim status, review notes and open work items |
+
+Python: the tests in this README were run on CPython 3.12 and 3.13 in fresh
+environments built from `requirements-legacy.txt`. Other versions are untested
+here. The retained October receipt records Python 3.12.13 only as history.
+
 ## Bounded seeded comparison
 
-Use an isolated environment with NumPy, SciPy, pandas, matplotlib and pytest.
-Do not replace a historical environment to match a new execution. The retained
-October producer receipt records its own exact versions.
+Use an isolated environment. The seeded path needs only NumPy, SciPy, pandas,
+matplotlib and pytest (`requirements.txt`); it does not need seaborn or tabulate.
+The legacy plotting path (`main.py`, `visualization.py`) additionally imports
+seaborn and calls `DataFrame.to_markdown()`, which needs tabulate
+(`requirements-legacy.txt` adds both). The `import main` check and the full
+test suite need the legacy extras. The requirement files are unpinned: they do
+not reproduce the Python 3.12.13 environment recorded in the retained October
+producer receipt, and a new environment must not replace that historical one.
+
+Create an isolated environment (change `ENV_DIR` and `UV_CACHE_DIR` to locations of
+your choice; run from the repository root):
+
+```sh
+export ENV_DIR="$HOME/.venvs/activeaco"
+export UV_CACHE_DIR="$HOME/.cache/uv"
+uv venv --python 3.12 "$ENV_DIR"
+uv pip install --python "$ENV_DIR/bin/python" -r requirements-legacy.txt
+```
+
+Use `-r requirements.txt` instead for the seeded path alone.
 
 From a clean committed source checkout, choose a new external output directory.
 Both commands reserve the directory exclusively and publish the result files before
@@ -67,7 +106,7 @@ procedures are not the seeded protocol and do not resolve the paper denominator.
 Do not run that sweep as a smoke test.
 
 ```sh
-python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py
+python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py
 ```
 
 The bounded tests establish software/evidence-accounting behavior only. Any

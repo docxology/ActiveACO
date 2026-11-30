@@ -1,0 +1,4 @@
+# Core packages plus the extras that only the legacy plotting path imports.
+-r requirements.txt
+seaborn
+tabulate

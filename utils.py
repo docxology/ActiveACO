@@ -311,8 +311,15 @@ def compare_methods(graphs):
 
 def perform_statistical_tests(results_df):
     """
-    Perform statistical tests on the comparison results.
-    
+    Print paired tests on the comparison results (console output only).
+
+    Assumptions: each row is one graph observed under every method, so the
+    comparisons are paired and the rows are treated as independent draws of
+    graphs. The tests ignore dependence from shared random seeds and say nothing
+    about timing noise. The printed statistics are exploratory and are not a
+    superiority or significance claim; the bounded seeded protocol in
+    reproduce_comparison.py is the reviewed path.
+
     Args:
         results_df (pd.DataFrame): A DataFrame containing the comparison results.
     """

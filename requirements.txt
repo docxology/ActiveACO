@@ -1,0 +1,7 @@
+# Core packages for the seeded comparison, the evidence validator and the tests.
+# Unpinned on purpose: these do not reproduce the historical receipt environment.
+numpy
+scipy
+pandas
+matplotlib
+pytest
