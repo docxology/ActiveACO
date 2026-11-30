@@ -62,6 +62,7 @@ if __name__ == "__main__":
             pd.reset_option('display.width')
             pd.reset_option('display.max_colwidth')
 
+            # Paired, exploratory console output only; see the perform_statistical_tests docstring.
             print("\nPerforming statistical tests:")
             perform_statistical_tests(results_df)
 
