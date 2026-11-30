@@ -8,9 +8,31 @@ inference mechanism or a measured advantage.
 
 ## Bounded seeded comparison
 
-Use an isolated environment with NumPy, SciPy, pandas, matplotlib and pytest.
-Do not replace a historical environment to match a new execution. The retained
-October producer receipt records its own exact versions.
+Use an isolated environment. The seeded path needs only NumPy, SciPy, pandas,
+matplotlib and pytest (`requirements.txt`); it does not need seaborn or tabulate.
+The legacy plotting path (`main.py`, `visualization.py`) additionally imports
+seaborn and calls `DataFrame.to_markdown()`, which needs tabulate
+(`requirements-legacy.txt` adds both). The `import main` check and the full
+test suite need the legacy extras. The requirement files are unpinned: they do
+not reproduce the Python 3.12.13 environment recorded in the retained October
+producer receipt, and a new environment must not replace that historical one.
+
+Create the environment on the GitVault volume (adjust the paths to your own
+checkout and environment locations; run from the repository root):
+
+```sh
+export UV_CACHE_DIR=/Volumes/GitVault/Local/uvcache
+export TMPDIR=/Volumes/GitVault/Local/tmp/activeaco
+export UV_LINK_MODE=copy
+mkdir -p "$TMPDIR"
+uv venv --python 3.12 /Volumes/GitVault/Local/environments/activeaco/venv
+uv pip install --python /Volumes/GitVault/Local/environments/activeaco/venv/bin/python \
+  -r requirements-legacy.txt
+```
+
+Use `-r requirements.txt` instead for the seeded path alone. Before source work,
+confirm that `sys.prefix` and `sys.base_prefix` of the interpreter both resolve
+on the external volume.
 
 From a clean committed source checkout, choose a new external output directory.
 Both commands reserve the directory exclusively and publish the result files before
