@@ -6,6 +6,8 @@ routine cancels when node-choice weights are normalized; its extra elitist
 reinforcement is a confound. The label does not establish a distinct active-
 inference mechanism or a measured advantage.
 
+[Documentation](docs/README.md)
+
 ## Repository map
 
 All commands in this README run from the repository root, because the modules
@@ -47,6 +49,7 @@ export ENV_DIR="$HOME/.venvs/activeaco"
 export UV_CACHE_DIR="$HOME/.cache/uv"
 uv venv --python 3.12 "$ENV_DIR"
 uv pip install --python "$ENV_DIR/bin/python" -r requirements-legacy.txt
+. "$ENV_DIR/bin/activate"
 ```
 
 Use `-r requirements.txt` instead for the seeded path alone.
