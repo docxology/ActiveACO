@@ -17,7 +17,7 @@ are flat top-level files (there is no package, `tests/` directory or `conftest.p
 | `evidence_validation.py` | Audits saved results and receipts without rerunning algorithms |
 | `utils.py` | Graph generation and the nearest-neighbor, ACO and labelled elitist ACO routines |
 | `main.py`, `visualization.py` | Legacy unseeded plotting workflow (needs the legacy extras) |
-| `test_reproducible_comparison.py`, `test_evidence_validation.py` | Bounded software and evidence-accounting tests |
+| `test_reproducible_comparison.py`, `test_evidence_validation.py`, `test_legacy_descriptive.py` | Bounded software and evidence-accounting tests |
 | `requirements.txt`, `requirements-legacy.txt` | Unpinned dependency lists for the seeded and legacy paths |
 | `evidence/` | Retained saved results, receipts and the reviewed audit; do not edit |
 | `Figures_*/` | Archived legacy outputs; not regenerated |
@@ -39,22 +39,17 @@ test suite need the legacy extras. The requirement files are unpinned: they do
 not reproduce the Python 3.12.13 environment recorded in the retained October
 producer receipt, and a new environment must not replace that historical one.
 
-Create the environment on the GitVault volume (adjust the paths to your own
-checkout and environment locations; run from the repository root):
+Create an isolated environment (change `ENV_DIR` and `UV_CACHE_DIR` to locations of
+your choice; run from the repository root):
 
 ```sh
-export UV_CACHE_DIR=/Volumes/GitVault/Local/uvcache
-export TMPDIR=/Volumes/GitVault/Local/tmp/activeaco
-export UV_LINK_MODE=copy
-mkdir -p "$TMPDIR"
-uv venv --python 3.12 /Volumes/GitVault/Local/environments/activeaco/venv
-uv pip install --python /Volumes/GitVault/Local/environments/activeaco/venv/bin/python \
-  -r requirements-legacy.txt
+export ENV_DIR="$HOME/.venvs/activeaco"
+export UV_CACHE_DIR="$HOME/.cache/uv"
+uv venv --python 3.12 "$ENV_DIR"
+uv pip install --python "$ENV_DIR/bin/python" -r requirements-legacy.txt
 ```
 
-Use `-r requirements.txt` instead for the seeded path alone. Before source work,
-confirm that `sys.prefix` and `sys.base_prefix` of the interpreter both resolve
-on the external volume.
+Use `-r requirements.txt` instead for the seeded path alone.
 
 From a clean committed source checkout, choose a new external output directory.
 Both commands reserve the directory exclusively and publish the result files before
@@ -111,7 +106,7 @@ procedures are not the seeded protocol and do not resolve the paper denominator.
 Do not run that sweep as a smoke test.
 
 ```sh
-python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py
+python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py
 ```
 
 The bounded tests establish software/evidence-accounting behavior only. Any
