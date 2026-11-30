@@ -1,0 +1,50 @@
+# Reproduce the comparison and audit evidence
+
+Run the commands from the root of a clean, committed checkout with complete Git history. The evidence validator reads producer files at the revision listed in each receipt.
+
+## Set up the software
+
+CPython 3.12 matches [the test workflow](../.github/workflows/tests.yml). These commands create an isolated environment for the seeded comparison.
+
+```sh
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+Use [the full dependency list](../requirements-legacy.txt) for the contributor tests. It adds Seaborn and tabulate. The requirement files leave versions open. The retained October run records its own dependency versions and environment.
+
+## Run a bounded comparison
+
+Reserve a new external location. The comparison command creates the absent child directory and writes its receipt last.
+
+```sh
+ACO_RUN_PARENT="$(mktemp -d)"
+ACO_RUN_PARENT="$(cd "$ACO_RUN_PARENT" && pwd -P)"
+.venv/bin/python reproduce_comparison.py --nodes 12 24 --graphs 3 \
+  --seed 20261019 --ants 3 --iterations 5 \
+  --output-dir "$ACO_RUN_PARENT/comparison"
+```
+
+The run saves `results.json` and `receipt.json`. Each of the three methods runs on the same graphs appropriate to its node size. The results retain graph identifiers, matrices, method seeds, tours, independently checked scores, and the membership of every summary. Use a new child directory for each execution.
+
+## Audit the retained comparison
+
+Run this command to check the [saved October inputs](../evidence/2026-10-19-comparison/README.md).
+
+```sh
+.venv/bin/python evidence_validation.py \
+  --results evidence/2026-10-19-comparison/results.json \
+  --receipt evidence/2026-10-19-comparison/receipt.json
+```
+
+The command verifies retained data and producer hashes using Git history. It runs without network access. To export the descriptive table, run it with `--output-dir` pointing to a new external directory. The exporter writes its membership manifest last. See the [reviewed audit](../evidence/2026-11-05-audit/table.md) for the retained sample and the [source correction](../PAPER_REVISION.md) for interpretation.
+
+## Run the contributor tests
+
+```sh
+uv pip install --python .venv/bin/python -r requirements-legacy.txt
+MPLBACKEND=Agg .venv/bin/python -m pytest -q \
+  test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py
+```
+
+The suite checks seeded execution, evidence validation, and the bounded descriptive entry-point behavior. [Hosted workflow](../.github/workflows/tests.yml)

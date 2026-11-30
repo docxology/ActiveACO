@@ -1,0 +1,420 @@
+schema: activeaco-retained-claim-ledger-v1
+basis_revision: 0141b4c8d7896bb67accbda2095ef58d507061bc
+historical_producer_commit: 0fbd73409db9940200427827b5e8eb235db02ed1
+scope: The retained October demonstration and its separately recorded audit.
+source_files:
+  evidence/2026-10-19-comparison/results.json:
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    bytes: 74007
+  evidence/2026-10-19-comparison/receipt.json:
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    bytes: 1099
+  evidence/2026-11-05-audit/membership.json:
+    git_blob: 231ea2517759492c7103df3390c5939efdb0c2bb
+    sha256: 6dcc86b7d388dff2eedb97243d56deadcf4928f971bb79efc502ec93050147e9
+    bytes: 4822
+claims:
+- claim_id: retained-node-size-12
+  kind: number
+  value: '12'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/receipt.json
+  source: evidence/2026-10-19-comparison/receipt.json /parameters/nodes/0
+  statement: The retained producer used graphs of 12 nodes.
+  path: docs/manuscript/02_paired_protocol.md
+  section: 02_paired_protocol
+  evidence:
+    json_pointer: /parameters/nodes/0
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    derivation: recorded
+- claim_id: retained-node-size-24
+  kind: number
+  value: '24'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/receipt.json
+  source: evidence/2026-10-19-comparison/receipt.json /parameters/nodes/1
+  statement: The retained producer used graphs of 24 nodes.
+  path: docs/manuscript/02_paired_protocol.md
+  section: 02_paired_protocol
+  evidence:
+    json_pointer: /parameters/nodes/1
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    derivation: recorded
+- claim_id: retained-graphs
+  kind: number
+  value: '3'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/receipt.json
+  source: evidence/2026-10-19-comparison/receipt.json /parameters/graphs
+  statement: The retained producer recorded 3 as its graphs per node size.
+  path: docs/manuscript/02_paired_protocol.md
+  section: 02_paired_protocol
+  evidence:
+    json_pointer: /parameters/graphs
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    derivation: recorded
+- claim_id: retained-ants
+  kind: number
+  value: '3'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/receipt.json
+  source: evidence/2026-10-19-comparison/receipt.json /parameters/ants
+  statement: The retained producer recorded 3 as its ants.
+  path: docs/manuscript/02_paired_protocol.md
+  section: 02_paired_protocol
+  evidence:
+    json_pointer: /parameters/ants
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    derivation: recorded
+- claim_id: retained-iterations
+  kind: number
+  value: '5'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/receipt.json
+  source: evidence/2026-10-19-comparison/receipt.json /parameters/iterations
+  statement: The retained producer recorded 5 as its iterations.
+  path: docs/manuscript/02_paired_protocol.md
+  section: 02_paired_protocol
+  evidence:
+    json_pointer: /parameters/iterations
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    derivation: recorded
+- claim_id: retained-seed
+  kind: number
+  value: '20261019'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/receipt.json
+  source: evidence/2026-10-19-comparison/receipt.json /parameters/seed
+  statement: The retained producer recorded 20261019 as its seed.
+  path: docs/manuscript/02_paired_protocol.md
+  section: 02_paired_protocol
+  evidence:
+    json_pointer: /parameters/seed
+    sha256: 8827e606c35d409dbaea374829596a7e4cfcb965d41c7ea1fa86db1468fd7895
+    git_blob: 48fcfe65f7aa4f9aecbd408d1e3cb047d161a536
+    derivation: recorded
+- claim_id: retained-12-nearest_neighbor-mean_length
+  kind: number
+  value: '21.147753'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/0/mean_length
+  statement: The retained Nearest neighbor cell at 12 nodes has mean tour length 21.147753 across its three
+    recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/0/mean_length
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: arithmetic_mean
+    observations:
+    - graph_id: n12-g0000
+      method: nearest_neighbor
+      nodes: 12
+    - graph_id: n12-g0001
+      method: nearest_neighbor
+      nodes: 12
+    - graph_id: n12-g0002
+      method: nearest_neighbor
+      nodes: 12
+- claim_id: retained-12-nearest_neighbor-sample_std
+  kind: number
+  value: '13.467915'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/0/sample_std
+  statement: The retained Nearest neighbor cell at 12 nodes has sample standard deviation 13.467915 across
+    its three recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/0/sample_std
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: sample_standard_deviation
+    observations:
+    - graph_id: n12-g0000
+      method: nearest_neighbor
+      nodes: 12
+    - graph_id: n12-g0001
+      method: nearest_neighbor
+      nodes: 12
+    - graph_id: n12-g0002
+      method: nearest_neighbor
+      nodes: 12
+- claim_id: retained-12-basic_aco-mean_length
+  kind: number
+  value: '12.224308'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/1/mean_length
+  statement: The retained Basic ACO cell at 12 nodes has mean tour length 12.224308 across its three recorded
+    graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/1/mean_length
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: arithmetic_mean
+    observations:
+    - graph_id: n12-g0000
+      method: basic_aco
+      nodes: 12
+    - graph_id: n12-g0001
+      method: basic_aco
+      nodes: 12
+    - graph_id: n12-g0002
+      method: basic_aco
+      nodes: 12
+- claim_id: retained-12-basic_aco-sample_std
+  kind: number
+  value: '16.864445'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/1/sample_std
+  statement: The retained Basic ACO cell at 12 nodes has sample standard deviation 16.864445 across its three
+    recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/1/sample_std
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: sample_standard_deviation
+    observations:
+    - graph_id: n12-g0000
+      method: basic_aco
+      nodes: 12
+    - graph_id: n12-g0001
+      method: basic_aco
+      nodes: 12
+    - graph_id: n12-g0002
+      method: basic_aco
+      nodes: 12
+- claim_id: retained-12-ai_labelled_elitist_aco-mean_length
+  kind: number
+  value: '12.598046'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/2/mean_length
+  statement: The retained AI-labelled elitist ACO cell at 12 nodes has mean tour length 12.598046 across its
+    three recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/2/mean_length
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: arithmetic_mean
+    observations:
+    - graph_id: n12-g0000
+      method: ai_labelled_elitist_aco
+      nodes: 12
+    - graph_id: n12-g0001
+      method: ai_labelled_elitist_aco
+      nodes: 12
+    - graph_id: n12-g0002
+      method: ai_labelled_elitist_aco
+      nodes: 12
+- claim_id: retained-12-ai_labelled_elitist_aco-sample_std
+  kind: number
+  value: '17.909119'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/2/sample_std
+  statement: The retained AI-labelled elitist ACO cell at 12 nodes has sample standard deviation 17.909119
+    across its three recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/2/sample_std
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: sample_standard_deviation
+    observations:
+    - graph_id: n12-g0000
+      method: ai_labelled_elitist_aco
+      nodes: 12
+    - graph_id: n12-g0001
+      method: ai_labelled_elitist_aco
+      nodes: 12
+    - graph_id: n12-g0002
+      method: ai_labelled_elitist_aco
+      nodes: 12
+- claim_id: retained-24-nearest_neighbor-mean_length
+  kind: number
+  value: '63.361899'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/3/mean_length
+  statement: The retained Nearest neighbor cell at 24 nodes has mean tour length 63.361899 across its three
+    recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/3/mean_length
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: arithmetic_mean
+    observations:
+    - graph_id: n24-g0000
+      method: nearest_neighbor
+      nodes: 24
+    - graph_id: n24-g0001
+      method: nearest_neighbor
+      nodes: 24
+    - graph_id: n24-g0002
+      method: nearest_neighbor
+      nodes: 24
+- claim_id: retained-24-nearest_neighbor-sample_std
+  kind: number
+  value: '43.826900'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/3/sample_std
+  statement: The retained Nearest neighbor cell at 24 nodes has sample standard deviation 43.826900 across
+    its three recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/3/sample_std
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: sample_standard_deviation
+    observations:
+    - graph_id: n24-g0000
+      method: nearest_neighbor
+      nodes: 24
+    - graph_id: n24-g0001
+      method: nearest_neighbor
+      nodes: 24
+    - graph_id: n24-g0002
+      method: nearest_neighbor
+      nodes: 24
+- claim_id: retained-24-basic_aco-mean_length
+  kind: number
+  value: '65.867879'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/4/mean_length
+  statement: The retained Basic ACO cell at 24 nodes has mean tour length 65.867879 across its three recorded
+    graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/4/mean_length
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: arithmetic_mean
+    observations:
+    - graph_id: n24-g0000
+      method: basic_aco
+      nodes: 24
+    - graph_id: n24-g0001
+      method: basic_aco
+      nodes: 24
+    - graph_id: n24-g0002
+      method: basic_aco
+      nodes: 24
+- claim_id: retained-24-basic_aco-sample_std
+  kind: number
+  value: '52.252219'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/4/sample_std
+  statement: The retained Basic ACO cell at 24 nodes has sample standard deviation 52.252219 across its three
+    recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/4/sample_std
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: sample_standard_deviation
+    observations:
+    - graph_id: n24-g0000
+      method: basic_aco
+      nodes: 24
+    - graph_id: n24-g0001
+      method: basic_aco
+      nodes: 24
+    - graph_id: n24-g0002
+      method: basic_aco
+      nodes: 24
+- claim_id: retained-24-ai_labelled_elitist_aco-mean_length
+  kind: number
+  value: '69.498958'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/5/mean_length
+  statement: The retained AI-labelled elitist ACO cell at 24 nodes has mean tour length 69.498958 across its
+    three recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/5/mean_length
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: arithmetic_mean
+    observations:
+    - graph_id: n24-g0000
+      method: ai_labelled_elitist_aco
+      nodes: 24
+    - graph_id: n24-g0001
+      method: ai_labelled_elitist_aco
+      nodes: 24
+    - graph_id: n24-g0002
+      method: ai_labelled_elitist_aco
+      nodes: 24
+- claim_id: retained-24-ai_labelled_elitist_aco-sample_std
+  kind: number
+  value: '55.227968'
+  freshness: active
+  source_tier: claim_ledger
+  artifact_path: evidence/2026-10-19-comparison/results.json
+  source: evidence/2026-10-19-comparison/results.json /summary/5/sample_std
+  statement: The retained AI-labelled elitist ACO cell at 24 nodes has sample standard deviation 55.227968
+    across its three recorded graphs.
+  path: docs/manuscript/03_retained_evidence.md
+  section: 03_retained_evidence
+  evidence:
+    json_pointer: /summary/5/sample_std
+    sha256: 74423dd07c8367947554467f2f2c67910e7e9879ff1cad7e6426f3250d67349c
+    git_blob: feefa94c7f159f216613d22ca989c71703f4662d
+    derivation: sample_standard_deviation
+    observations:
+    - graph_id: n24-g0000
+      method: ai_labelled_elitist_aco
+      nodes: 24
+    - graph_id: n24-g0001
+      method: ai_labelled_elitist_aco
+      nodes: 24
+    - graph_id: n24-g0002
+      method: ai_labelled_elitist_aco
+      nodes: 24
