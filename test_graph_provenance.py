@@ -75,16 +75,26 @@ def test_sampled_design_matches_unlabelled_matrices_and_records_family():
 
 
 def test_unlabelled_generation_stream_is_unchanged_by_the_provenance_refactor():
-    # Digests produced by the generator before provenance was added (base
-    # commit of this change). The retained October matrices themselves predate
-    # a later generator fix and are covered by the audit, not regenerated here.
+    # The fixture holds the matrices produced by the generator before
+    # provenance was added (its source_commit), for the same call. Values are
+    # compared with a tight tolerance rather than byte digests, because
+    # vectorized math in NumPy can differ in the last bit across CPU
+    # architectures while the random draws themselves are identical. The
+    # retained October matrices predate a later generator fix and are covered
+    # by the audit, not regenerated here.
+    import json
+    from pathlib import Path
+
+    import numpy as np
+
+    fixture = json.loads(
+        (Path(__file__).parent / "test_data" / "unlabelled_stream_seed20261019.json").read_text()
+    )
     results = run_comparison([6, 7], 2, 20261019, 1, 1)
-    assert [g["matrix_f64le_sha256"] for g in results["graphs"]] == [
-        "9415bbd875c40c7fced2a1802a2def936008e24cf45a0dfb4b81f74cf698deb6",
-        "b50bc202641adbc339cf93cb5650ce6e43f511fccc52e6cd005a4d6ff000715c",
-        "6ea0eb1d37d68c3c542e61180b5a19f41379265146fd2270bb420eb991908b11",
-        "1600ef05a61d6df5ab4450809b6b83adc0b7825b337af4f3e19df7b9544acf96",
-    ]
+    current = [g["matrix"] for g in results["graphs"]]
+    assert len(current) == len(fixture["matrices"])
+    for got, expected in zip(current, fixture["matrices"]):
+        np.testing.assert_allclose(np.asarray(got), np.asarray(expected), rtol=1e-12, atol=1e-12)
 
 
 def test_family_constants_match_generator():
