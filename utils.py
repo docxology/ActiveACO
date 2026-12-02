@@ -218,6 +218,83 @@ def particle_swarm_optimization(graph, num_particles=30, num_iterations=100, w=0
     
     return global_best, calculate_fitness(global_best)
 
+GRAPH_FAMILIES = ('uniform', 'normal', 'exponential', 'lognormal')
+# Sampled-parameter names recorded for each family, in drawing order.
+FAMILY_PARAMETERS = {
+    'uniform': ('low', 'high'),
+    'normal': ('mean', 'std'),
+    'exponential': ('scale',),
+    'lognormal': ('mean', 'sigma'),
+}
+
+
+def generate_graph_with_provenance(num_nodes, family=None):
+    """
+    Generate one random weight matrix and report how it was generated.
+
+    With family=None the family is drawn at random, which consumes the global
+    NumPy generator exactly as the historical generator did. A named family is
+    used as given and skips that draw.
+
+    Returns:
+        tuple: (matrix, provenance). The provenance holds the family, the
+        sampled family parameters, the sampled edge-retention probability and
+        the final scale factor.
+    """
+    if family is None:
+        family = str(np.random.choice(list(GRAPH_FAMILIES)))
+    elif family not in GRAPH_FAMILIES:
+        raise ValueError("Unknown graph family: " + str(family))
+    size = (num_nodes, num_nodes)
+
+    if family == 'uniform':
+        low = np.random.uniform(0.1, 1)
+        high = np.random.uniform(low + 0.5, low + 5)
+        graph = np.random.uniform(low, high, size=size)
+        sampled = {'low': float(low), 'high': float(high)}
+    elif family == 'normal':
+        mean = np.random.uniform(1, 5)
+        std = np.random.uniform(0.1, 2)
+        graph = np.abs(np.random.normal(mean, std, size=size))
+        sampled = {'mean': float(mean), 'std': float(std)}
+    elif family == 'exponential':
+        scale = np.random.uniform(0.5, 2)
+        graph = np.random.exponential(scale, size=size)
+        sampled = {'scale': float(scale)}
+    else:  # lognormal
+        mean = np.random.uniform(0, 2)
+        sigma = np.random.uniform(0.1, 1)
+        graph = np.random.lognormal(mean, sigma, size=size)
+        sampled = {'mean': float(mean), 'sigma': float(sigma)}
+
+    # Ensure symmetry
+    graph = (graph + graph.T) / 2
+
+    # Set diagonal to zero (no self-loops)
+    np.fill_diagonal(graph, 0)
+
+    # Randomly set some edges to a small non-zero value (to vary density)
+    mask = np.random.random(graph.shape)
+    density = np.random.uniform(0.3, 1)
+    mask = mask < density
+    mask = np.triu(mask, 1)
+    mask = mask | mask.T
+    graph = np.where(mask, graph, 0.01)  # Symmetric positive off-diagonal weights.
+
+    # Scale the graph to have weights mostly between 0.1 and 10
+    scale_factor = 9.9 / np.percentile(graph[graph > 0], 95)
+    graph = graph * scale_factor + 0.1
+    np.fill_diagonal(graph, 0.0)  # Scaling must not reintroduce self-loops.
+
+    provenance = {
+        'family': family,
+        'parameters': sampled,
+        'edge_retention_probability': float(density),
+        'scale_factor': float(scale_factor),
+    }
+    return graph, provenance
+
+
 def generate_random_graphs(num_graphs, num_nodes):
     """
     Generate random graphs with different weight distributions.
@@ -229,47 +306,7 @@ def generate_random_graphs(num_graphs, num_nodes):
     Returns:
         list: A list of generated graphs.
     """
-    graphs = []
-    for _ in range(num_graphs):
-        # Choose a random distribution type
-        dist_type = np.random.choice(['uniform', 'normal', 'exponential', 'lognormal'])
-        
-        if dist_type == 'uniform':
-            low = np.random.uniform(0.1, 1)
-            high = np.random.uniform(low + 0.5, low + 5)
-            graph = np.random.uniform(low, high, size=(num_nodes, num_nodes))
-        elif dist_type == 'normal':
-            mean = np.random.uniform(1, 5)
-            std = np.random.uniform(0.1, 2)
-            graph = np.abs(np.random.normal(mean, std, size=(num_nodes, num_nodes)))
-        elif dist_type == 'exponential':
-            scale = np.random.uniform(0.5, 2)
-            graph = np.random.exponential(scale, size=(num_nodes, num_nodes))
-        else:  # lognormal
-            mean = np.random.uniform(0, 2)
-            sigma = np.random.uniform(0.1, 1)
-            graph = np.random.lognormal(mean, sigma, size=(num_nodes, num_nodes))
-        
-        # Ensure symmetry
-        graph = (graph + graph.T) / 2
-        
-        # Set diagonal to zero (no self-loops)
-        np.fill_diagonal(graph, 0)
-        
-        # Randomly set some edges to a small non-zero value (to vary density)
-        mask = np.random.random(graph.shape) < np.random.uniform(0.3, 1)
-        mask = np.triu(mask, 1)
-        mask = mask | mask.T
-        graph = np.where(mask, graph, 0.01)  # Symmetric positive off-diagonal weights.
-        
-        # Scale the graph to have weights mostly between 0.1 and 10
-        scale_factor = 9.9 / np.percentile(graph[graph > 0], 95)
-        graph = graph * scale_factor + 0.1
-        np.fill_diagonal(graph, 0.0)  # Scaling must not reintroduce self-loops.
-        
-        graphs.append(graph)
-    
-    return graphs
+    return [generate_graph_with_provenance(num_nodes)[0] for _ in range(num_graphs)]
 
 def compare_methods(graphs):
     """

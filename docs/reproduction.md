@@ -27,6 +27,8 @@ ACO_RUN_PARENT="$(cd "$ACO_RUN_PARENT" && pwd -P)"
 
 The run saves `results.json` and `receipt.json`. Each of the three methods runs on the same graphs appropriate to its node size. The results retain graph identifiers, matrices, method seeds, tours, independently checked scores, and the membership of every summary. Use a new child directory for each execution.
 
+To retain each graph's weight family, add `--graph-family-design balanced` (or `sampled`, or one family name) and a graph count divisible by four for `balanced`. This writes schema 3.0, which adds `family` and `generation` to each graph and `family_counts` to each summary row; omit the option for the unlabelled schema 2.0 run. The audit command below validates either schema and never infers labels for older runs.
+
 ## Audit the retained comparison
 
 Run this command to check the [saved October inputs](../evidence/2026-10-19-comparison/README.md).
@@ -44,7 +46,8 @@ The command verifies retained data and producer hashes using Git history. It run
 ```sh
 uv pip install --python .venv/bin/python -r requirements-legacy.txt
 MPLBACKEND=Agg .venv/bin/python -m pytest -q \
-  test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py
+  test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py \
+  test_graph_provenance.py
 ```
 
 The suite checks seeded execution, evidence validation, and the bounded descriptive entry-point behavior. [Hosted workflow](../.github/workflows/tests.yml)
