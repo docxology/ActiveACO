@@ -15,31 +15,42 @@ import tempfile
 
 import numpy as np
 from evidence_validation import (
-    METHODS, PROTOCOL, encoded, publish_output_directory, validate_matrix,
+    METHODS, PROTOCOL, PROTOCOL_V3, FAMILIES, FAMILY_DESIGNS, encoded, expected_family, publish_output_directory, validate_matrix,
     validate_parameters, validate_results,
     verify_sources,
 )
 from utils import (
     ant_colony_optimization,
+    generate_graph_with_provenance,
     generate_random_graphs,
     improved_aco_active_inference,
     nearest_neighbor_tsp,
 )
 
 
-def run_comparison(nodes, graphs, seed, ants, iterations):
-    """Run a serial seeded comparison without advancing caller RNG streams."""
+def run_comparison(nodes, graphs, seed, ants, iterations, family_design=None):
+    """Run a serial seeded comparison without advancing caller RNG streams.
+
+    family_design=None keeps the unlabelled schema 2.0 protocol. A design name
+    (balanced, sampled or one family) selects schema 3.0, which records each
+    graph's family and sampled generation settings.
+    """
     python_state = random.getstate()
     numpy_state = np.random.get_state(legacy=False)
     try:
-        return _run_comparison(nodes, graphs, seed, ants, iterations)
+        return _run_comparison(nodes, graphs, seed, ants, iterations, family_design)
     finally:
         random.setstate(python_state)
         np.random.set_state(numpy_state)
 
 
-def _run_comparison(nodes, graphs, seed, ants, iterations):
-    parameters = validate_parameters(dict(nodes=nodes, graphs=graphs, seed=seed, ants=ants, iterations=iterations))
+def _run_comparison(nodes, graphs, seed, ants, iterations, family_design=None):
+    schema = "2.0" if family_design is None else "3.0"
+    protocol = PROTOCOL if family_design is None else PROTOCOL_V3
+    raw = dict(nodes=nodes, graphs=graphs, seed=seed, ants=ants, iterations=iterations)
+    if family_design is not None:
+        raw["family_design"] = family_design
+    parameters = validate_parameters(raw, schema)
     inputs = []
     rows = []
     methods = {
@@ -52,18 +63,24 @@ def _run_comparison(nodes, graphs, seed, ants, iterations):
             graph_seed = (seed + n * 100003 + i * 101) % (2**32)
             np.random.seed(graph_seed)
             random.seed(graph_seed)
-            matrix = np.asarray(generate_random_graphs(1, n)[0], dtype="<f8")
+            if family_design is None:
+                generated, provenance = generate_random_graphs(1, n)[0], None
+            else:
+                generated, provenance = generate_graph_with_provenance(n, expected_family(family_design, i))
+            matrix = np.asarray(generated, dtype="<f8")
             graph_hash = validate_matrix(matrix.tolist(), n)
             graph_id = f"n{n}-g{i:04d}"
-            inputs.append(
-                {
-                    "graph_id": graph_id,
-                    "nodes": n,
-                    "seed": graph_seed,
-                    "matrix": matrix.tolist(),
-                    "matrix_f64le_sha256": graph_hash,
-                }
-            )
+            record = {
+                "graph_id": graph_id,
+                "nodes": n,
+                "seed": graph_seed,
+                "matrix": matrix.tolist(),
+                "matrix_f64le_sha256": graph_hash,
+            }
+            if family_design is not None:
+                record["family"] = provenance["family"]
+                record["generation"] = {k: provenance[k] for k in ("parameters", "edge_retention_probability", "scale_factor")}
+            inputs.append(record)
             for method_index, (label, method) in enumerate(methods.items()):
                 method_seed = (graph_seed + method_index * 1000003) % (2**32)
                 np.random.seed(method_seed)
@@ -105,20 +122,24 @@ def _run_comparison(nodes, graphs, seed, ants, iterations):
             ]
             if len(values) != len(ids) or len(ids) != graphs:
                 raise ValueError("Incomplete paired summary membership")
-            summary.append(
-                {
-                    "nodes": n,
-                    "method": label,
-                    "n_graphs": len(ids),
-                    "graph_ids": ids,
-                    "mean_length": float(np.mean(values)),
-                    "sample_std": float(np.std(values, ddof=1))
-                    if len(values) > 1
-                    else None,
+            row = {
+                "nodes": n,
+                "method": label,
+                "n_graphs": len(ids),
+                "graph_ids": ids,
+                "mean_length": float(np.mean(values)),
+                "sample_std": float(np.std(values, ddof=1))
+                if len(values) > 1
+                else None,
+            }
+            if family_design is not None:
+                row["family_counts"] = {
+                    name: sum(1 for g in inputs if g["graph_id"] in ids and g["family"] == name)
+                    for name in FAMILIES
                 }
-            )
-    results = {"schema_version": "2.0", "protocol_id": PROTOCOL, "methods": list(METHODS), "parameters": parameters, "graphs": inputs, "observations": rows, "summary": summary}
-    validate_results(results, {"schema_version": "2.0", "protocol_id": PROTOCOL, "methods": list(METHODS), "parameters": parameters, "results_sha256": hashlib.sha256(encoded(results)).hexdigest(), "historical_denominator_resolved": False})
+            summary.append(row)
+    results = {"schema_version": schema, "protocol_id": protocol, "methods": list(METHODS), "parameters": parameters, "graphs": inputs, "observations": rows, "summary": summary}
+    validate_results(results, {"schema_version": schema, "protocol_id": protocol, "methods": list(METHODS), "parameters": parameters, "results_sha256": hashlib.sha256(encoded(results)).hexdigest(), "historical_denominator_resolved": False})
     return results
 
 
@@ -129,6 +150,12 @@ def main():
     parser.add_argument("--seed", type=int, default=20261019)
     parser.add_argument("--ants", type=int, default=3)
     parser.add_argument("--iterations", type=int, default=5)
+    parser.add_argument(
+        "--graph-family-design",
+        choices=FAMILY_DESIGNS,
+        default=None,
+        help="Record each graph's family (schema 3.0): balanced across the four families, sampled at random, or one fixed family. Omit for the unlabelled schema 2.0 protocol.",
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
@@ -153,7 +180,8 @@ def main():
         parser.error("Commit the producer source before recording a commit-bound run; use run_comparison for bounded development checks")
     try:
         results = run_comparison(
-            args.nodes, args.graphs, args.seed, args.ants, args.iterations
+            args.nodes, args.graphs, args.seed, args.ants, args.iterations,
+            args.graph_family_design,
         )
     except ValueError as exc:
         parser.error(str(exc))
@@ -163,8 +191,8 @@ def main():
     ):
         raise ValueError("Sources changed during comparison")
     receipt = {
-        "schema_version": "2.0",
-        "protocol_id": PROTOCOL,
+        "schema_version": results["schema_version"],
+        "protocol_id": results["protocol_id"],
         "methods": list(METHODS),
         "kind": "new seeded demonstration, not historical Table 1 reconstruction",
         "source_commit": head,
@@ -177,7 +205,7 @@ def main():
                 for p in ("numpy", "scipy", "pandas", "matplotlib")
             },
         },
-        "parameters": {k: v for k, v in vars(args).items() if k != "output_dir"},
+        "parameters": results["parameters"],
         "results_sha256": hashlib.sha256(encoded(results)).hexdigest(),
         "historical_denominator_resolved": False,
         "interpretation": "Small paired execution and denominator proof only; no historical replication, superiority, significance or generalization claim.",

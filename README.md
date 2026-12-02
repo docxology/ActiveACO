@@ -19,7 +19,7 @@ are flat top-level files (there is no package, `tests/` directory or `conftest.p
 | `evidence_validation.py` | Audits saved results and receipts without rerunning algorithms |
 | `utils.py` | Graph generation and the nearest-neighbor, ACO and labelled elitist ACO routines |
 | `main.py`, `visualization.py` | Legacy unseeded plotting workflow (needs the legacy extras) |
-| `test_reproducible_comparison.py`, `test_evidence_validation.py`, `test_legacy_descriptive.py` | Bounded software and evidence-accounting tests |
+| `test_reproducible_comparison.py`, `test_evidence_validation.py`, `test_legacy_descriptive.py`, `test_graph_provenance.py` | Bounded software and evidence-accounting tests |
 | `requirements.txt`, `requirements-legacy.txt` | Unpinned dependency lists for the seeded and legacy paths |
 | `evidence/` | Retained saved results, receipts and the reviewed audit; do not edit |
 | `Figures_*/` | Archived legacy outputs; not regenerated |
@@ -77,6 +77,39 @@ failure. This is a serial-use guarantee: the comparison still uses those global
 generators while active, so concurrent RNG consumers require separate processes.
 Method seeds, returned result fields and the retained historical evidence are
 unchanged.
+
+### Graph-family provenance option (schema 3.0)
+
+`utils.generate_random_graphs` draws each graph's weight family (uniform, normal,
+exponential or lognormal) at random and, by default, the seeded comparison above
+keeps no record of which family a graph came from. The opt-in
+`--graph-family-design` option starts a separate, versioned protocol
+(`seeded-paired-tsp-v3-family-provenance`, schema 3.0) that retains this for
+every graph:
+
+```sh
+python reproduce_comparison.py --nodes 12 24 --graphs 4 --seed 20261019 \
+  --ants 3 --iterations 5 --graph-family-design balanced \
+  --output-dir /new/external/comparison-families
+```
+
+- `balanced` assigns the four families in the fixed order uniform, normal,
+  exponential, lognormal across each node size's graphs (the graph count must
+  be divisible by four).
+- A family name fixes one family for every graph.
+- `sampled` keeps the historical random draw but records its outcome; its
+  matrices equal the unlabelled run for the same inputs.
+
+Each saved graph carries `family` and `generation` (the sampled family
+parameters, the edge-retention probability and the scale factor), and each
+summary row carries `family_counts`. The validator rejects a missing, unknown or
+altered label, generation settings that do not belong to the labelled family
+or fall outside its sampling range, a label that contradicts the declared
+design, and counts that disagree with the graph records. Omitting the option
+reproduces the schema 2.0 protocol unchanged; schema 1.0 and 2.0 evidence stays
+valid and is never given inferred labels. The option is tooling only: it
+retains and checks provenance and supports no comparison of families or methods
+by itself.
 
 ## Audit existing saved evidence without rerunning algorithms
 

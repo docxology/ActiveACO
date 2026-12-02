@@ -25,4 +25,4 @@ jobs:
       - name: Run bounded tests
         env:
           MPLBACKEND: Agg
-        run: python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py
+        run: python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py test_graph_provenance.py
