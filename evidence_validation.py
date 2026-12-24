@@ -246,6 +246,9 @@ def verify_sources(receipt, source_root):
     _require(isinstance(sources, dict) and set(sources) == names and all(_digest(value) for value in sources.values()), "Invalid producer source paths or hashes")
     runtime = receipt.get("runtime")
     _require(isinstance(runtime, dict) and isinstance(runtime.get("python"), str) and runtime["python"], "Missing producer Python identity")
+    if receipt.get("schema_version") in PROTOCOLS:
+        for field in ("platform", "system", "machine", "release"):
+            _require(isinstance(runtime.get(field), str) and runtime[field].strip(), "Missing producer host platform identity: " + field)
     packages = runtime.get("packages")
     _require(isinstance(packages, dict) and all(isinstance(packages.get(name), str) and packages[name] for name in ("numpy", "scipy", "pandas", "matplotlib")), "Missing producer dependency versions")
     for name, digest in sources.items():
