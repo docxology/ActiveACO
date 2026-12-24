@@ -1,5 +1,19 @@
+import hashlib
+import json
+from pathlib import Path
+
 import pytest
 from reproduce_comparison import run_comparison, encoded
+
+ROOT = Path(__file__).resolve().parent
+
+
+def _main_args(output_dir):
+    return [
+        "--nodes", "4", "--graphs", "1", "--seed", "1",
+        "--ants", "1", "--iterations", "1",
+        "--output-dir", str(output_dir),
+    ]
 
 
 def test_producer_runtime_records_host_platform():
@@ -151,3 +165,94 @@ def test_run_comparison_preserves_caller_rng_on_failure(
     with pytest.raises(RuntimeError, match="controlled random source failure"):
         run_comparison([4], 1, 123, 1, 1)
     assert _next_caller_random_values()[stream] == caller_random_streams[stream]
+
+
+@pytest.mark.parametrize("guard", ["inside_repo", "existing", "symlink_parent"])
+def test_comparison_main_refuses_unsafe_output_directories(tmp_path, guard):
+    import reproduce_comparison
+
+    if guard == "inside_repo":
+        destination = ROOT / "comparison-guard-test-output"
+    elif guard == "existing":
+        destination = tmp_path / "existing"
+        destination.mkdir()
+    else:
+        real_parent = tmp_path / "real"
+        real_parent.mkdir()
+        (tmp_path / "linked").symlink_to(real_parent, target_is_directory=True)
+        destination = tmp_path / "linked" / "comparison"
+    with pytest.raises(SystemExit) as excinfo:
+        reproduce_comparison.main(_main_args(destination))
+    assert excinfo.value.code == 2
+    assert not (destination / "results.json").exists()
+    assert not (destination / "receipt.json").exists()
+    if guard == "inside_repo":
+        assert not destination.exists()
+
+
+def test_comparison_main_refuses_a_dirty_worktree(tmp_path, monkeypatch):
+    import reproduce_comparison
+
+    calls = []
+
+    def fake_check_output(args, **kwargs):
+        calls.append(args)
+        if args[:2] == ["git", "rev-parse"]:
+            return "a" * 40 + "\n"
+        if args[:2] == ["git", "status"]:
+            return " M reproduce_comparison.py\n"
+        raise AssertionError("unexpected git call: " + repr(args))
+
+    monkeypatch.setattr(reproduce_comparison.subprocess, "check_output", fake_check_output)
+    destination = tmp_path / "comparison"
+    with pytest.raises(SystemExit) as excinfo:
+        reproduce_comparison.main(_main_args(destination))
+    assert excinfo.value.code == 2
+    assert not destination.exists()
+    assert [args[:2] for args in calls] == [["git", "rev-parse"], ["git", "status"]]
+
+
+def test_comparison_main_publishes_results_and_receipt_last(tmp_path, monkeypatch):
+    import reproduce_comparison
+    import evidence_validation
+
+    head = "a" * 40
+
+    def fake_check_output(args, **kwargs):
+        if args[:2] == ["git", "rev-parse"]:
+            return head + "\n"
+        if args[:2] == ["git", "status"]:
+            return ""
+        raise AssertionError("unexpected git call: " + repr(args))
+
+    monkeypatch.setattr(reproduce_comparison.subprocess, "check_output", fake_check_output)
+    verified = {}
+
+    def fake_verify_sources(receipt, root):
+        verified["receipt"] = receipt
+        verified["root"] = root
+        return True
+
+    monkeypatch.setattr(reproduce_comparison, "verify_sources", fake_verify_sources)
+    publications = []
+    real_publish = evidence_validation.publish_output_directory
+
+    def record_publish(staged, destination, *, completion):
+        publications.append((sorted(path.name for path in Path(staged).iterdir()), completion))
+        return real_publish(staged, destination, completion=completion)
+
+    monkeypatch.setattr(reproduce_comparison, "publish_output_directory", record_publish)
+    destination = tmp_path / "fresh-output"
+    reproduce_comparison.main(_main_args(destination))
+
+    assert sorted(path.name for path in destination.iterdir()) == ["receipt.json", "results.json"]
+    results = json.loads((destination / "results.json").read_text())
+    receipt = json.loads((destination / "receipt.json").read_text())
+    assert receipt["source_commit"] == head
+    assert receipt["source_worktree_clean"] is True
+    assert receipt["results_sha256"] == hashlib.sha256(encoded(results)).hexdigest()
+    assert receipt["runtime"] == verified["receipt"]["runtime"]
+    for field in ("platform", "system", "machine", "release"):
+        assert receipt["runtime"][field].strip()
+    assert verified["root"] == ROOT
+    assert publications == [(["receipt.json", "results.json"], "receipt.json")]

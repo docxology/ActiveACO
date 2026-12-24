@@ -158,7 +158,7 @@ def _run_comparison(nodes, graphs, seed, ants, iterations, family_design=None):
     return results
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nodes", nargs="+", type=int, default=[12, 24])
     parser.add_argument("--graphs", type=int, default=3)
@@ -172,7 +172,7 @@ def main():
         help="Record each graph's family (schema 3.0): balanced across the four families, sampled at random, or one fixed family. Omit for the unlabelled schema 2.0 protocol.",
     )
     parser.add_argument("--output-dir", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     root = Path(__file__).resolve().parent
     destination = Path(os.path.abspath(args.output_dir))
     if (

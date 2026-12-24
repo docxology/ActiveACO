@@ -191,6 +191,57 @@ def test_retained_receipt_sources_are_verified_at_the_recorded_commit():
     assert manifest["receipt_sha256"] == hashlib.sha256((SAVED / "receipt.json").read_bytes()).hexdigest()
 
 
+@pytest.fixture
+def versioned_receipt():
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    names = ("utils.py", "reproduce_comparison.py", "PAPER_REVISION.md", "evidence_validation.py")
+    return {
+        "schema_version": "2.0",
+        "source_commit": commit,
+        "source_worktree_clean": True,
+        "source_sha256": {
+            name: hashlib.sha256(
+                subprocess.check_output(["git", "show", f"{commit}:{name}"], cwd=ROOT)
+            ).hexdigest()
+            for name in names
+        },
+        "runtime": {
+            "python": "3.12.0",
+            "platform": "TestOS-1",
+            "system": "TestOS",
+            "machine": "test64",
+            "release": "1.0",
+            "packages": {
+                "numpy": "1.0",
+                "scipy": "1.0",
+                "pandas": "1.0",
+                "matplotlib": "1.0",
+            },
+        },
+    }
+
+
+def test_versioned_receipt_requires_host_platform_fields(versioned_receipt):
+    assert api().verify_sources(versioned_receipt, ROOT) is True
+    for field in ("platform", "system", "machine", "release"):
+        missing = copy.deepcopy(versioned_receipt)
+        del missing["runtime"][field]
+        with pytest.raises(ValueError, match="platform identity"):
+            api().verify_sources(missing, ROOT)
+        blank = copy.deepcopy(versioned_receipt)
+        blank["runtime"][field] = "   "
+        with pytest.raises(ValueError, match="platform identity"):
+            api().verify_sources(blank, ROOT)
+
+
+def test_schema_1_receipt_without_host_platform_still_validates(saved):
+    _, receipt = saved
+    assert "platform" not in receipt["runtime"]
+    assert api().verify_sources(receipt, ROOT) is True
+
+
 @pytest.mark.parametrize("mutation", ["source_hash", "source_path", "commit", "missing_commit", "dirty_source", "historical_claim"])
 def test_invalid_receipt_fails_closed_without_writing_a_table(tmp_path, saved, mutation):
     results, receipt = saved
