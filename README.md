@@ -142,10 +142,15 @@ procedures are not the seeded protocol and do not resolve the paper denominator.
 Do not run that sweep as a smoke test.
 
 ```sh
-python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py
+python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py test_graph_provenance.py
 ```
 
 The bounded tests establish software/evidence-accounting behavior only. Any
 larger study needs a declared design, retained failures and observations, an
 appropriate paired analysis and separately reviewed scientific interpretation.
 The arXiv record and original upstream remain separate publication authorities.
+
+## License
+
+Released under the MIT License; see [LICENSE](LICENSE). This fork preserves the
+original paper and upstream repository attribution.

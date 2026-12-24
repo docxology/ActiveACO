@@ -96,6 +96,33 @@ def test_every_plotting_function_writes_descriptive_output(tmp_path, paired_df, 
     assert "no hypothesis test is applied" in lowered
 
 
+def test_path_length_plot_does_not_advance_global_numpy_rng(tmp_path, paired_df):
+    figures = tmp_path / "figs"
+    figures.mkdir()
+    md = tmp_path / "summary.md"
+    np.random.seed(12345)
+    before = np.random.get_state()
+    viz.plot_path_length_vs_nodes(paired_df, str(figures), 5, 6, str(md))
+    after = np.random.get_state()
+    assert before[0] == after[0]
+    np.testing.assert_array_equal(before[1], after[1])
+    assert before[2:] == after[2:]
+
+
+def test_path_length_plot_jitter_is_deterministic(tmp_path, paired_df, monkeypatch):
+    figures = tmp_path / "figs"
+    figures.mkdir()
+    md = tmp_path / "summary.md"
+    real_close = viz.plt.close
+    monkeypatch.setattr(viz.plt, "close", lambda *args, **kwargs: None)
+    runs = []
+    for _ in range(2):
+        viz.plot_path_length_vs_nodes(paired_df, str(figures), 5, 6, str(md))
+        runs.append([line.get_xdata().copy() for line in viz.plt.gca().lines])
+        real_close("all")
+    assert all(np.array_equal(left, right) for left, right in zip(*runs))
+
+
 def test_single_graph_groups_do_not_leak_nan_into_summary(tmp_path, seeded_state):
     graphs = generate_random_graphs(1, 5) + generate_random_graphs(1, 6)
     df = pd.DataFrame(compare_methods(graphs))
