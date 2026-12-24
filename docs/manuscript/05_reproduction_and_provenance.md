@@ -45,7 +45,7 @@ command uses the complete test dependencies and an `Agg` backend.
 ```sh
 MPLBACKEND=Agg python -m pytest -q \
   test_reproducible_comparison.py test_evidence_validation.py \
-  test_legacy_descriptive.py
+  test_legacy_descriptive.py test_graph_provenance.py
 ```
 
 The manuscript source declares PDF and HTML and identifies an exact

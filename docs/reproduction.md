@@ -25,7 +25,7 @@ ACO_RUN_PARENT="$(cd "$ACO_RUN_PARENT" && pwd -P)"
   --output-dir "$ACO_RUN_PARENT/comparison"
 ```
 
-The run saves `results.json` and `receipt.json`. Each of the three methods runs on the same graphs appropriate to its node size. The results retain graph identifiers, matrices, method seeds, tours, independently checked scores, and the membership of every summary. Use a new child directory for each execution.
+The run saves `results.json` and `receipt.json`. Each of the three methods runs on the same graphs appropriate to its node size. The results retain graph identifiers, matrices, method seeds, tours, independently checked scores, and the membership of every summary. The receipt's `runtime` block records the Python version, host platform (`platform`, `system`, `machine` and `release`) and dependency versions because generated matrices can differ in the last floating-point bit across architectures. Use a new child directory for each execution.
 
 To retain each graph's weight family, add `--graph-family-design balanced` (or `sampled`, or one family name) and a graph count divisible by four for `balanced`. This writes schema 3.0, which adds `family` and `generation` to each graph and `family_counts` to each summary row; omit the option for the unlabelled schema 2.0 run. The audit command below validates either schema and never infers labels for older runs.
 

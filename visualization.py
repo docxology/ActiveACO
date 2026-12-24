@@ -214,8 +214,9 @@ def plot_path_length_vs_nodes(results_df, figures_dir, num_nodes, num_graphs, ma
     plt.yticks(fontsize=12)
     
     # Add jitter to x-axis to avoid overlapping points
+    jitter = np.random.default_rng(0)
     for line in plt.gca().lines:
-        line.set_xdata(line.get_xdata() + np.random.normal(0, 0.1, len(line.get_xdata())))
+        line.set_xdata(line.get_xdata() + jitter.normal(0, 0.1, len(line.get_xdata())))
     
     # Add dashed lines for overall means
     for i, method in enumerate(['NN', 'Basic_ACO', 'AI_ACO']):

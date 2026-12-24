@@ -2,6 +2,15 @@ import pytest
 from reproduce_comparison import run_comparison, encoded
 
 
+def test_producer_runtime_records_host_platform():
+    from reproduce_comparison import producer_runtime
+
+    runtime = producer_runtime()
+    for key in ("python", "platform", "system", "machine", "release"):
+        assert isinstance(runtime[key], str) and runtime[key].strip()
+    assert set(runtime["packages"]) == {"numpy", "scipy", "pandas", "matplotlib"}
+
+
 def test_paired_graph_membership_and_reproducible_results():
     first = run_comparison([4, 5], 2, 123, 2, 2)
     second = run_comparison([4, 5], 2, 123, 2, 2)

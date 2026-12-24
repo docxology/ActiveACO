@@ -28,6 +28,21 @@ from utils import (
 )
 
 
+def producer_runtime():
+    """Identify the software and host platform that produced a receipt."""
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "system": platform.system(),
+        "machine": platform.machine(),
+        "release": platform.release(),
+        "packages": {
+            p: importlib.metadata.version(p)
+            for p in ("numpy", "scipy", "pandas", "matplotlib")
+        },
+    }
+
+
 def run_comparison(nodes, graphs, seed, ants, iterations, family_design=None):
     """Run a serial seeded comparison without advancing caller RNG streams.
 
@@ -198,13 +213,7 @@ def main():
         "source_commit": head,
         "source_worktree_clean": clean,
         "source_sha256": sources,
-        "runtime": {
-            "python": platform.python_version(),
-            "packages": {
-                p: importlib.metadata.version(p)
-                for p in ("numpy", "scipy", "pandas", "matplotlib")
-            },
-        },
+        "runtime": producer_runtime(),
         "parameters": results["parameters"],
         "results_sha256": hashlib.sha256(encoded(results)).hexdigest(),
         "historical_denominator_resolved": False,
