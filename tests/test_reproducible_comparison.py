@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from reproduce_comparison import run_comparison, encoded
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _main_args(output_dir):

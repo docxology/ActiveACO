@@ -10,8 +10,9 @@ inference mechanism or a measured advantage.
 
 ## Repository map
 
-All commands in this README run from the repository root, because the modules
-are flat top-level files (there is no package, `tests/` directory or `conftest.py`).
+All commands in this README run from the repository root. The analysis modules
+are flat top-level files, and the test suite lives under `tests/` with a
+`conftest.py` that adds the repository root to `sys.path`.
 
 | Path | Role |
 |------|------|

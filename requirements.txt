@@ -1,7 +1,6 @@
-# Core packages for the seeded comparison, the evidence validator and the tests.
-# Unpinned on purpose: these do not reproduce the historical receipt environment.
-numpy
-scipy
-pandas
-matplotlib
-pytest
+# Pinned core packages for reproducible local environments.
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+pytest==9.2.0

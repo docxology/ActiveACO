@@ -1,9 +1,7 @@
 import numpy as np
 import random
 import pandas as pd
-import matplotlib.pyplot as plt
 from scipy import stats
-from scipy.stats import spearmanr
 import time
 
 def tour_distance(graph, tour):
