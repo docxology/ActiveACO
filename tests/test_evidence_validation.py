@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SAVED = ROOT / "evidence" / "2026-10-19-comparison"
 
 
