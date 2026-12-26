@@ -1,25 +1,21 @@
 paper:
-  title: "Evidence Accounting for a Retained ActiveACO Demonstration"
-  subtitle: "A bounded reproducibility audit of seeded paired comparisons"
-
+  title: Evidence Accounting for a Retained ActiveACO Demonstration
+  subtitle: A bounded reproducibility audit of seeded paired comparisons
+  version: 0.1.0
 authors:
-  - name: "Docxology ActiveACO fork contributors"
-
+- name: Docxology ActiveACO fork contributors
 publication:
-  repository_url: "https://github.com/docxology/ActiveACO"
-  release_status: "unreleased"
-
+  repository_url: https://github.com/docxology/ActiveACO
+  release_status: unreleased
+  github_repository: docxology/ActiveACO
 metadata:
-  language: "en"
-
+  language: en
 keywords:
-  - ant colony optimization
-  - travelling salesperson problem
-  - reproducibility
-  - evidence provenance
-
-manuscript_dir: "docs/manuscript"
-
+- ant colony optimization
+- travelling salesperson problem
+- reproducibility
+- evidence provenance
+manuscript_dir: docs/manuscript
 render:
   formats:
     pdf: true
@@ -27,3 +23,11 @@ render:
     slides: false
     docx: false
     epub: false
+files:
+- 00_abstract.md
+- 01_scope.md
+- 02_paired_protocol.md
+- 03_retained_evidence.md
+- 04_corrections_and_limits.md
+- 05_reproduction_and_provenance.md
+- 99_references.md

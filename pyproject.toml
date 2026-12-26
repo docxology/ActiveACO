@@ -1,0 +1,6 @@
+[project]
+name = "compliance-activeaco"
+version = "0.1.0"
+description = "This repository explores nearest-neighbor TSP, basic ant-colony optimization, and a legacy AI-labelled elitist ACO heuristic. The scalar belief in the labelled routine cancels when node-choice weights are normalized; its extra elitist reinforcement is a confound. The label does n"
+requires-python = ">=3.11"
+dependencies = []
