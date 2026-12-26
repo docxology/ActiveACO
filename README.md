@@ -154,3 +154,7 @@ The arXiv record and original upstream remain separate publication authorities.
 
 Released under the MIT License; see [LICENSE](LICENSE). This fork preserves the
 original paper and upstream repository attribution.
+
+## Repository compliance pointers
+
+- Citation: [CITATION.cff](CITATION.cff) and the documentation in [docs/README.md](docs/README.md).
