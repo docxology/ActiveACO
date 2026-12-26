@@ -15,7 +15,7 @@ import pytest
 import evidence_validation as ev
 from reproduce_comparison import encoded, run_comparison
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SAVED = ROOT / "evidence" / "2026-10-19-comparison"
 NODES, GRAPHS, SEED = [4, 5], 4, 20261201
 
@@ -83,12 +83,10 @@ def test_unlabelled_generation_stream_is_unchanged_by_the_provenance_refactor():
     # retained October matrices predate a later generator fix and are covered
     # by the audit, not regenerated here.
     import json
-    from pathlib import Path
 
-    import numpy as np
 
     fixture = json.loads(
-        (Path(__file__).parent / "test_data" / "unlabelled_stream_seed20261019.json").read_text()
+        (ROOT / "test_data" / "unlabelled_stream_seed20261019.json").read_text()
     )
     results = run_comparison([6, 7], 2, 20261019, 1, 1)
     current = [g["matrix"] for g in results["graphs"]]
