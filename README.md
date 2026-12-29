@@ -20,16 +20,16 @@ are flat top-level files, and the test suite lives under `tests/` with a
 | `evidence_validation.py` | Audits saved results and receipts without rerunning algorithms |
 | `utils.py` | Graph generation and the nearest-neighbor, ACO and labelled elitist ACO routines |
 | `main.py`, `visualization.py` | Legacy unseeded plotting workflow (needs the legacy extras) |
-| `test_reproducible_comparison.py`, `test_evidence_validation.py`, `test_legacy_descriptive.py`, `test_graph_provenance.py` | Bounded software and evidence-accounting tests |
-| `requirements.txt`, `requirements-legacy.txt` | Unpinned dependency lists for the seeded and legacy paths |
+| [`tests/`](tests/) | Bounded software and evidence-accounting tests |
+| `requirements.txt`, `requirements-legacy.txt` | Exact direct dependency pins for the seeded and legacy paths |
 | `evidence/` | Retained saved results, receipts and the reviewed audit; do not edit |
 | `Figures_*/` | Archived legacy outputs; not regenerated |
 | `Archive/` | Historical script retained for provenance |
 | `PAPER_REVISION.md`, `PUBLICATION_REVIEW.md`, `ToDo.md` | Paper-claim status, review notes and open work items |
 
-Python: the tests in this README were run on CPython 3.12 and 3.13 in fresh
-environments built from `requirements-legacy.txt`. Other versions are untested
-here. The retained October receipt records Python 3.12.13 only as history.
+Earlier contributor checks ran on CPython 3.12 and 3.13 in fresh environments
+built from `requirements-legacy.txt`. The [current test workflow](.github/workflows/tests.yml)
+lists the Python versions it targets.
 
 ## Bounded seeded comparison
 
@@ -38,9 +38,11 @@ matplotlib and pytest (`requirements.txt`); it does not need seaborn or tabulate
 The legacy plotting path (`main.py`, `visualization.py`) additionally imports
 seaborn and calls `DataFrame.to_markdown()`, which needs tabulate
 (`requirements-legacy.txt` adds both). The `import main` check and the full
-test suite need the legacy extras. The requirement files are unpinned: they do
-not reproduce the Python 3.12.13 environment recorded in the retained October
-producer receipt, and a new environment must not replace that historical one.
+test suite need the legacy extras. Both requirement files pin exact versions
+of their direct dependencies. The current NumPy, SciPy and pandas pins differ
+from the [October producer receipt](evidence/2026-10-19-comparison/receipt.json)
+for CPython 3.12.13. For example, the current file pins NumPy 2.5.5 and the
+receipt records NumPy 1.26.4. Keep new environments and receipts separate.
 
 Create an isolated environment (change `ENV_DIR` and `UV_CACHE_DIR` to locations of
 your choice; run from the repository root):
@@ -140,10 +142,12 @@ preserved. See [PAPER_REVISION.md](PAPER_REVISION.md) for unresolved paper claim
 plotting workflow. Its expensive default sweep now requires explicit
 `--legacy-unseeded` opt-in. Its archived captions and unpaired statistical
 procedures are not the seeded protocol and do not resolve the paper denominator.
-Do not run that sweep as a smoke test.
+Do not run that sweep as a smoke test. Run the bounded suite from the repository
+root with the legacy extras installed and the producer commits available in Git
+history.
 
 ```sh
-python -m pytest -q test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py test_graph_provenance.py
+python -m pytest -q tests/
 ```
 
 The bounded tests establish software/evidence-accounting behavior only. Any
