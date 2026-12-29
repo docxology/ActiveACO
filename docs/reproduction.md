@@ -11,7 +11,7 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
-Use [the full dependency list](../requirements-legacy.txt) for the contributor tests. It adds Seaborn and tabulate. The requirement files leave versions open. The retained October run records its own dependency versions and environment.
+Use [the full dependency list](../requirements-legacy.txt) for the contributor tests. It adds Seaborn and tabulate. Both requirement files pin their direct dependencies. The NumPy, SciPy and pandas pins differ from the [October producer receipt](../evidence/2026-10-19-comparison/receipt.json), which records the historical CPython 3.12.13 environment.
 
 ## Run a bounded comparison
 
@@ -45,9 +45,7 @@ The command verifies retained data and producer hashes using Git history. It run
 
 ```sh
 uv pip install --python .venv/bin/python -r requirements-legacy.txt
-MPLBACKEND=Agg .venv/bin/python -m pytest -q \
-  test_reproducible_comparison.py test_evidence_validation.py test_legacy_descriptive.py \
-  test_graph_provenance.py
+MPLBACKEND=Agg .venv/bin/python -m pytest -q tests/
 ```
 
 The suite checks seeded execution, evidence validation, and the bounded descriptive entry-point behavior. [Hosted workflow](../.github/workflows/tests.yml)

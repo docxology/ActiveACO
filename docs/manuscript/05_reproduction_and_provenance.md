@@ -38,14 +38,15 @@ python reproduce_comparison.py --nodes 12 24 --graphs 3 --seed 20261019 \
   --ants 3 --iterations 5 --output-dir /new/external/comparison
 ```
 
-The requirements files are unpinned. The historical package versions
-belong to the retained producer receipt. The authored software test
-command uses the complete test dependencies and an `Agg` backend.
+The requirements at revision `0141b4c8d7896bb67accbda2095ef58d507061bc`
+left versions open. Revision `06fbe0819ba239e60aa1d2c84701da8fdcc38b72`
+pinned direct dependencies and moved the tests into `tests/`. The NumPy,
+SciPy and pandas pins differ from the October producer receipt. For the
+current checkout, install `requirements-legacy.txt` and run the software
+tests from the repository root with the `Agg` backend.
 
 ```sh
-MPLBACKEND=Agg python -m pytest -q \
-  test_reproducible_comparison.py test_evidence_validation.py \
-  test_legacy_descriptive.py test_graph_provenance.py
+MPLBACKEND=Agg python -m pytest -q tests/
 ```
 
 The manuscript source declares PDF and HTML and identifies an exact
