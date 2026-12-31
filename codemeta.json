@@ -1,11 +1,11 @@
 {
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
-  "name": "compliance-ActiveACO",
+  "name": "ActiveACO",
   "description": "This repository explores nearest-neighbor TSP, basic ant-colony optimization, and a legacy AI-labelled elitist ACO heuristic. The scalar belief in the labelled routine cancels when node-choice weights are normalized; its extra elitist reinforcement is a confound. The label does n",
   "version": "0.1.0",
-  "license": "https://spdx.org/licenses/Apache-2.0",
-  "codeRepository": "https://github.com/docxology/compliance-ActiveACO",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/docxology/ActiveACO",
   "author": [
     {
       "@type": "Person",
