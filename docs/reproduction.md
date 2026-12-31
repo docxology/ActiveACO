@@ -13,6 +13,11 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 Use [the full dependency list](../requirements-legacy.txt) for the contributor tests. It adds Seaborn and tabulate. Both requirement files pin their direct dependencies. The NumPy, SciPy and pandas pins differ from the [October producer receipt](../evidence/2026-10-19-comparison/receipt.json), which records the historical CPython 3.12.13 environment.
 
+The [test workflow](../.github/workflows/tests.yml) uses uv 0.14.0 to check
+[uv.lock](../uv.lock) against [pyproject.toml](../pyproject.toml). After changing
+dependencies, run `uv lock` and review the lockfile diff with the manifest.
+Run `uv lock --check --offline --no-python-downloads --no-build` to verify the result.
+
 ## Run a bounded comparison
 
 Reserve a new external location. The comparison command creates the absent child directory and writes its receipt last.

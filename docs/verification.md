@@ -8,6 +8,7 @@ python -m pytest -q
 
 | Surface | Verified by |
 | --- | --- |
+| Dependency lock | [Check `uv.lock` against `pyproject.toml`](reproduction.md#set-up-the-software) |
 | Tests | `python -m pytest -q` |
 | Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
 | Documentation | `docs/` pages and local links resolve |
