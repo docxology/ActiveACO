@@ -8,6 +8,7 @@ All notable changes to `compliance-ActiveACO` are documented here. The format fo
 
 ### Fixed
 
+- Regenerate `uv.lock` for `activeaco` and check it against `pyproject.toml` in CI.
 - Point the contributor commands at `tests/` and distinguish current dependency
   pins from the October 2026 producer environment.
 - Pin manuscript workflow actions to the revisions used by the test workflow.
